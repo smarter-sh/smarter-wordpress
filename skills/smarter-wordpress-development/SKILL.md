@@ -77,7 +77,9 @@ attribute). Keep that mapping in `Smarter_Chat_Embed::config()` only.
 (or `EMBED_VERSION=<version>`), copies `dist/embed.js` and `dist/embed/` into
 `smarter-chat/assets/`, which is git-ignored, and writes the version into the
 constant. `make dist` runs it on every build, and so do CI and each release,
-which smoke test the zip and commit the constant. A local `make dist`
+which smoke test the zip; a release on `main` commits the constant, and a
+prerelease from `alpha` or `beta` commits nothing (only `main` commits
+release files, `release.config.js`). A local `make dist`
 therefore changes `smarter-chat.php`; that change is expected. To
 test against an unreleased embed script, build `../smarter-chat`
 (`npm run build:lib && npm run build:embed`) and run
