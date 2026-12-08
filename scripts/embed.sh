@@ -3,7 +3,7 @@
 # Copies @smarter.sh/ui-chat's embed script (dist/embed.js and dist/embed/) into
 # smarter-chat/assets/: by default the latest release on npm, whose version it
 # writes into SMARTER_CHAT_EMBED_VERSION in smarter-chat/smarter-chat.php, so
-# the plugin and its release commit record the version that they ship. See
+# the plugin and main's release commit record the version that they ship. See
 # doc/adr/003-vendored-embed.md.
 #
 #   scripts/embed.sh                          # the latest release on npm
@@ -48,7 +48,7 @@ cp -R "$SOURCE/embed" "$ASSETS/embed"
 if [[ -f "$LICENSE_FILE" ]]; then
   cp "$LICENSE_FILE" "$ASSETS/embed/LICENSE"
 fi
-# record the version that the plugin ships: its ?ver= for browsers' caches, and the release commit's record of it.
+# record the version that the plugin ships: its ?ver= for browsers' caches, and main's release commit's record of it.
 sed -i.bak -E "s/^define\( 'SMARTER_CHAT_EMBED_VERSION', '[^']+' \);/define( 'SMARTER_CHAT_EMBED_VERSION', '$VERSION' );/" "$MAIN"
 rm -f "$MAIN.bak"
 echo "smarter-chat/assets: @smarter.sh/ui-chat $VERSION, embed.js $(du -h "$ASSETS/embed.js" | cut -f1), embed/ $(du -sh "$ASSETS/embed" | cut -f1)"
