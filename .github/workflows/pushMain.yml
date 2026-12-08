@@ -3,12 +3,26 @@
 # The same procedure as https://github.com/smarter-sh/smarter-chat's:
 # - Create a semantic release. See release.config.js. A
 #   push to alpha or beta creates a prerelease.
-# - After a release on main, merge main into alpha.
+# - After a release on main, merge main into alpha and beta,
+#   so that they have its tag, and the next prerelease counts
+#   from it.
 #
-# The release builds build/smarter-chat-<version>.zip, with
-# the latest @smarter.sh/ui-chat embed script, smoke tests it
-# in WordPress, commits the embed version that it ships, and
-# attaches the zip to the GitHub release.
+# Every release, and prerelease, builds
+# build/smarter-chat-<version>.zip, with the latest
+# @smarter.sh/ui-chat embed script, smoke tests it in
+# WordPress, and attaches the zip to the GitHub release. On
+# main, the release also commits the versions and the embed
+# version that it ships.
+#
+# Only main commits release files (release.config.js): a
+# prerelease tags the pushed commit as it is, and its zip is
+# built from the working tree where its version was written.
+# So alpha and beta never change the lines that main's
+# release commit changes, and neither that merge nor the next
+# pull request from alpha to main can conflict on them. The
+# merge is a plain one: a conflict in the code fails the job,
+# for a person to merge by hand.
+#
 # - After a release on main, deploy that zip to the WordPress.org
 #   plugin directory's Subversion repository, when it makes
 #   sense: a stable version, the plugin accepted by WordPress.org
@@ -60,15 +74,13 @@ jobs:
 
       - name: Semantic Release
         id: semantic
-        # A release commits CHANGELOG.md and the version (@semantic-release/git), so HEAD moves.
+        # A release writes new_release_published=true and its version into $GITHUB_OUTPUT
+        # (@semantic-release/exec's successCmd, release.config.js). HEAD can't tell: a
+        # prerelease commits nothing.
         run: |
-          before=$(git rev-parse HEAD)
           npx semantic-release
-          if [[ "$(git rev-parse HEAD)" != "$before" ]]; then
-            echo "new_release_published=true" >> $GITHUB_OUTPUT
-          else
-            echo "new_release_published=false" >> $GITHUB_OUTPUT
-          fi
+          grep -qx 'new_release_published=true' "$GITHUB_OUTPUT" \
+            || echo "new_release_published=false" >> "$GITHUB_OUTPUT"
         env:
           GIT_COMMITTER_NAME: github-actions[bot]
           GIT_COMMITTER_EMAIL: github-actions[bot]@users.noreply.github.com
@@ -102,6 +114,14 @@ jobs:
           github-token: ${{ secrets.PAT }}
           source-branch: main
           target-branch: alpha
+
+      # skipped, with a notice, if the repository has no beta branch.
+      - name: Merge main into beta
+        uses: ./.github/actions/merge-branch
+        with:
+          github-token: ${{ secrets.PAT }}
+          source-branch: main
+          target-branch: beta
 
   wordpress-org:
     needs: semantic-release
