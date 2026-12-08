@@ -13,7 +13,7 @@ WordPress shows site owners the plugin's version, and updates it from the plugin
 ## Decision
 
 - The plugin's version follows [semantic versioning](https://semver.org), set by semantic-release from conventional commit messages: `feat` is a minor release, `fix` a patch, and `BREAKING CHANGE` a major.
-- The version is written in three places, by `release.config.js`: the `Version:` header and `SMARTER_CHAT_VERSION` in `smarter-chat.php`, and `Stable tag:` in `readme.txt`.
+- The version is written in three places, by `release.config.js`: the `Version:` header and `SMARTER_CHAT_VERSION` in `smarter-chat.php`, and `Stable tag:` in `readme.txt`. Only a release on `main` commits them; a prerelease from `alpha` or `beta` writes them into the zip that it builds, and tags the pushed commit as it is (ADR-010).
 - Updating `SMARTER_CHAT_EMBED_VERSION` to a new minor version of the embed script is a `feat`; to a patch, a `fix`.
 - A setting is never renamed or removed in a minor release. When one must go, its old value is migrated when the option is read.
 

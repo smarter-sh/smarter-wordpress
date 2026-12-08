@@ -16,7 +16,7 @@ updates:
       - "javascript"
       - "automated pr"
     schedule:
-      interval: "monthly"
+      interval: "semiannually"
     target-branch: "alpha"
     ignore:
       # Version 10 needs conventional-changelog-writer 9, but the stable
